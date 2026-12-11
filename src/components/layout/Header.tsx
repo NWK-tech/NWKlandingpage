@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
 import type { NavItem } from "@/types/content";
 
-const DARK_SECTION_IDS = new Set(["solucoes", "metodologia", "engenharia"]);
+const DARK_SECTION_IDS = new Set(["engenharia"]);
 
 const LEFT_NAV_ITEMS: readonly NavItem[] = siteConfig.navigation.slice(0, 2);
 const RIGHT_NAV_ITEMS: readonly NavItem[] = siteConfig.navigation.slice(2, 4);

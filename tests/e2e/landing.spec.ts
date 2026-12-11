@@ -35,22 +35,14 @@ test.describe("NWK Institutional Website", () => {
     }
   });
 
-  test("supports solutions matrix, methodology steps, and contact form", async ({
-    page,
-  }) => {
+  test("presents the three products, business ideas, steps and contact form", async ({ page }) => {
     await page.goto("/");
 
-    // Solutions asymmetric matrix
-    const mobileBtn = page.getByRole("button", { name: /Aplicativos mobile/i });
-    await mobileBtn.click();
-    await expect(mobileBtn).toHaveAttribute("aria-expanded", "true");
-
-    // Methodology: all six steps are exposed as an ordered list
-    const steps = page.getByRole("list", { name: "Etapas do processo" }).getByRole("heading", {
-      level: 3,
-    });
-    await expect(steps).toHaveCount(6);
-    await expect(steps.filter({ hasText: "Design e arquitetura" })).toHaveCount(1);
+    for (const id of ["solucoes", "ideias", "metodologia", "sobre", "contato"]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    }
+    await expect(page.locator("#ideias").getByRole("listitem")).toHaveCount(5);
+    await expect(page.locator("#metodologia").getByRole("listitem")).toHaveCount(4);
 
     // Contact form: solution type is a radio group
     await page.getByRole("radio", { name: "Aplicativo" }).check({ force: true });
@@ -101,42 +93,12 @@ test.describe("NWK Institutional Website", () => {
     }
   });
 
-  test("engineering shelf switches dossiers, opens accessible spec dialog, and closes with Escape", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const shelf = page.locator("#engenharia");
-    await shelf.scrollIntoViewIfNeeded();
-
-    // Filter by category and verify active dossier updates
-    await shelf.getByRole("button", { name: "IA & Dados" }).click();
-    await expect(shelf.getByRole("heading", { level: 3, name: "IA & Agentes Locais" })).toBeVisible();
-
-    // Reset filter to Todos and open dossier dialog
-    await shelf.getByRole("button", { name: "Todos" }).click();
-    const inspectBtn = shelf.getByRole("button", { name: "Inspecionar caderno", exact: true });
-    await inspectBtn.scrollIntoViewIfNeeded();
-    await inspectBtn.click();
-
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("Padrão arquitetural NWK")).toBeVisible();
-
-    const scan = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(scan.violations).toEqual([]);
-
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
-  });
-
-  test("reduced motion disables pinning/kinetic layout and stays accessible", async ({ page }) => {
+  test("reduced motion shows the finished screens without dot canvases", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await page.waitForTimeout(500);
-    expect(await page.locator(".pin-spacer").count()).toBe(0);
-    expect(await page.locator("#sobre [data-kinetic=on], #sobre[data-kinetic=on]").count()).toBe(0);
+
+    await expect(page.locator("#solucoes svg[role=img]:visible")).toHaveCount(3);
+    await expect(page.locator("main canvas:visible")).toHaveCount(1); // só a hero
     const scan = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
